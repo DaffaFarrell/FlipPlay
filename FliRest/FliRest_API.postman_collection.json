@@ -1,0 +1,1860 @@
+{
+  "info": {
+    "_postman_id": "a7f3c8d2-4e91-4b5a-9c2d-8f1e6b3a4d50",
+    "name": "FliRest API",
+    "description": "Koleksi Postman lengkap untuk backend FliRest (Laravel REST API).\n\nCara pakai:\n1. Pastikan `php artisan serve` aktif di http://127.0.0.1:8000.\n2. Jalankan `Auth -> Login (Creator)` untuk mengisi otomatis `creator_token` (dipakai semua endpoint CRUD Anime, Manga, Drama, Novel).\n3. Jalankan `Auth -> Login (User / Member)` untuk mengisi otomatis `user_token` dan `user_id` (dipakai semua endpoint Collection).\n4. Saat membuat Anime/Manga/Drama/Novel baru, ID-nya otomatis disimpan ke variabel `anime_id`, `manga_id`, `drama_id`, dan `novel_id`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creator_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "anime_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "manga_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "drama_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "novel_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register (Member Baru)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.access_token) {",
+                  "        pm.collectionVariables.set('access_token', res.access_token);",
+                  "        pm.collectionVariables.set('user_token', res.access_token);",
+                  "    }",
+                  "    if (res.user && res.user.id) {",
+                  "        pm.collectionVariables.set('user_id', String(res.user.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Member Baru\",\n  \"email\": \"memberbaru@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registrasi akun member baru (role default `user`). Otomatis menyimpan `user_token`, `access_token`, dan `user_id` jika berhasil (HTTP 201)."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Creator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.access_token) {",
+                  "        pm.collectionVariables.set('access_token', res.access_token);",
+                  "        pm.collectionVariables.set('creator_token', res.access_token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator123@gmail.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login menggunakan akun seeder Creator. Otomatis menyimpan `creator_token` dan `access_token`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (User / Member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.access_token) {",
+                  "        pm.collectionVariables.set('access_token', res.access_token);",
+                  "        pm.collectionVariables.set('user_token', res.access_token);",
+                  "    }",
+                  "    if (res.user && res.user.id) {",
+                  "        pm.collectionVariables.set('user_id', String(res.user.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmad@gemail.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login menggunakan akun seeder Member (`ahmad@gemail.com`). Otomatis menyimpan `user_token`, `access_token`, dan `user_id`."
+          },
+          "response": []
+        },
+        {
+          "name": "Me (Profil Login Terakhir)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Menampilkan data user dari token login terakhir (`access_token`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Menginvalidasi token JWT yang tersimpan di `access_token`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Anime",
+      "item": [
+        {
+          "name": "List Anime (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animes"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "naruto",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengambil daftar seluruh Anime. Centang query param `search` jika ingin mencari berdasarkan judul."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Anime (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animes/{{anime_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animes",
+                "{{anime_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Anime (Creator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.id) {",
+                  "        pm.collectionVariables.set('anime_id', String(res.data.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Naruto",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Action",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Kisah seorang ninja muda yang bercita-cita menjadi Hokage.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_episode",
+                  "value": "220",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2002",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang dan pilih gambar JPG/JPEG/PNG/WEBP (maks 10 MB)."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/animes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animes"
+              ]
+            },
+            "description": "Menambahkan Anime baru (khusus role `creator`). Centang `file_path` jika ingin upload thumbnail."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Anime - Multipart (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Naruto Shippuden",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Action",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Kelanjutan kisah Naruto.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_episode",
+                  "value": "500",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2007",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang untuk mengganti thumbnail."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/animes/{{anime_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animes",
+                "{{anime_id}}"
+              ]
+            },
+            "description": "Update Anime menggunakan `POST` + `_method=PUT` agar upload file multipart terbaca dengan benar oleh Laravel/PHP."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Anime - PATCH JSON (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_episode\": 501\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/animes/{{anime_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animes",
+                "{{anime_id}}"
+              ]
+            },
+            "description": "Update sebagian field Anime tanpa upload gambar."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Anime (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animes/{{anime_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animes",
+                "{{anime_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Manga",
+      "item": [
+        {
+          "name": "List Manga (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mangas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mangas"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "one piece",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengambil daftar seluruh Manga. Centang query param `search` untuk filter judul."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Manga (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mangas/{{manga_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mangas",
+                "{{manga_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Manga (Creator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.id) {",
+                  "        pm.collectionVariables.set('manga_id', String(res.data.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "One Piece",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Adventure",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Petualangan bajak laut mencari harta karun legendaris.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_chapter",
+                  "value": "1100",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "1997",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang dan pilih gambar JPG/JPEG/PNG/WEBP (maks 10 MB)."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/mangas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mangas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Manga - Multipart (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "One Piece",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Adventure",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Petualangan Luffy dan kru Topi Jerami.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_chapter",
+                  "value": "1110",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "1997",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang untuk mengganti thumbnail."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/mangas/{{manga_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mangas",
+                "{{manga_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Manga - PATCH JSON (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_chapter\": 1111\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/mangas/{{manga_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mangas",
+                "{{manga_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Manga (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mangas/{{manga_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mangas",
+                "{{manga_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Drama",
+      "item": [
+        {
+          "name": "List Drama (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dramas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dramas"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "crash",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Drama (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dramas/{{drama_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dramas",
+                "{{drama_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Drama (Creator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.id) {",
+                  "        pm.collectionVariables.set('drama_id', String(res.data.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Contoh Drama",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Romance",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Sinopsis drama.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_episode",
+                  "value": "16",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Korea Selatan",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2025",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang dan pilih gambar JPG/JPEG/PNG/WEBP (maks 10 MB)."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/dramas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dramas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Drama - Multipart (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Contoh Drama (Update)",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Romance",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Sinopsis drama yang diperbarui.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_episode",
+                  "value": "20",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Korea Selatan",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2025",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang untuk mengganti thumbnail."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/dramas/{{drama_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dramas",
+                "{{drama_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Drama - PATCH JSON (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_episode\": 24\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/dramas/{{drama_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dramas",
+                "{{drama_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Drama (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dramas/{{drama_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dramas",
+                "{{drama_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Novel",
+      "item": [
+        {
+          "name": "List Novel (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/novels",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "novels"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "fantasy",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Novel (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/novels/{{novel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "novels",
+                "{{novel_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Novel (Creator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.id) {",
+                  "        pm.collectionVariables.set('novel_id', String(res.data.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Contoh Novel",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Fantasy",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Sinopsis novel.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_chapter",
+                  "value": "30",
+                  "type": "text"
+                },
+                {
+                  "key": "author",
+                  "value": "Nama Penulis",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2025",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang dan pilih gambar JPG/JPEG/PNG/WEBP (maks 10 MB)."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/novels",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "novels"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Novel - Multipart (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Contoh Novel (Update)",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Fantasy",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Sinopsis novel yang diperbarui.",
+                  "type": "text"
+                },
+                {
+                  "key": "total_chapter",
+                  "value": "35",
+                  "type": "text"
+                },
+                {
+                  "key": "author",
+                  "value": "Nama Penulis",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2025",
+                  "type": "text"
+                },
+                {
+                  "key": "file_path",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true,
+                  "description": "Opsional: centang untuk mengganti thumbnail."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/novels/{{novel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "novels",
+                "{{novel_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Novel - PATCH JSON (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_chapter\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/novels/{{novel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "novels",
+                "{{novel_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Novel (Creator)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/novels/{{novel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "novels",
+                "{{novel_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Collection (User)",
+      "item": [
+        {
+          "name": "Lihat Koleksi Member",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/collections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "collections"
+              ]
+            },
+            "description": "Menampilkan koleksi member. Catatan: pada implementasi `CollectionController` dan `UserResource` saat ini baru memuat `animes` dan `mangas` (belum `dramas` dan `novels`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Anime ke Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/animes/{{anime_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "animes",
+                "{{anime_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Anime dari Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/animes/{{anime_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "animes",
+                "{{anime_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Manga ke Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/mangas/{{manga_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "mangas",
+                "{{manga_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Manga dari Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/mangas/{{manga_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "mangas",
+                "{{manga_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Drama ke Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/dramas/{{drama_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "dramas",
+                "{{drama_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Drama dari Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/dramas/{{drama_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "dramas",
+                "{{drama_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Novel ke Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/novels/{{novel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "novels",
+                "{{novel_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Novel dari Koleksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{user_id}}/novels/{{novel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{user_id}}",
+                "novels",
+                "{{novel_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

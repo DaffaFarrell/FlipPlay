@@ -1,0 +1,14 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+Demo/src/config.js
+
+# Dependencies & OS/IDE files
+node_modules/
+vendor/
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
